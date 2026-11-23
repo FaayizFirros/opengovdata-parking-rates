@@ -1,13 +1,38 @@
-# OpenGovData1.0 — public URA carpark tariff data
+# OpenGovData — URA Carpark Tariffs
 
-Separate PUBLIC, data-only repository. No Android source, device information, URA API key, token or other credentials.
+A public, machine-readable dataset of carpark tariffs published by Singapore's **Urban Redevelopment Authority (URA)**. This repository supports the OpenGovData Android application and other consumers that need access to a periodically refreshed, standardised snapshot of published parking rates.
 
-This GitHub Actions workflow retrieves URA Car_Park_Details using a *server-side* standard GitHub-hosted runner at 08:20 Singapore time on the 1st of every month (UTC cron 20 0 1 * *). It publishes only the sanitised, dated file ura-carpark-rates.json. A failed sync does not replace the previous file.
+## Dataset
 
-The URA_ACCESS_KEY must be stored as a GitHub Actions repository secret. Do not commit the key to this public repository. Grant the workflow Contents: read and write permission.
+**[View the latest tariff data](ura-carpark-rates.json)**
 
-Source: URA Car Park Details API, https://eservice.ura.gov.sg/maps/api/ . Contains information from the Urban Redevelopment Authority (URA), dated updated_utc in the output file, made available under the Singapore Open Data Licence: https://www.ura.gov.sg/eservices-info/maps/acceptance-grant-licence/ . This project is independent and not government-endorsed. Rates are indicative, not guaranteed real-time prices.
+The `ura-carpark-rates.json` file contains tariff information for cars, including carpark identifiers, names, charging periods, weekday and weekend/public-holiday rates, and applicable remarks.
 
-GitHub public standard hosted runner costs are free under the GitHub Actions billing terms. GitHub Actions is a cloud server-side runner; URA can clarify whether its email wording "from your server" accepts this arrangement.
+Each snapshot includes its source, licence, schema version and `updated_utc` timestamp. The file can be accessed without authentication:
 
-The APK fetches this public JSON without GitHub credentials at https://raw.githubusercontent.com/FaayizFirros/opengovdata-parking-rates/main/ura-carpark-rates.json . It displays tariffs only for bookmarked carparks or those found within 2 km, not generic search results.
+```text
+https://raw.githubusercontent.com/FaayizFirros/opengovdata-parking-rates/main/ura-carpark-rates.json
+```
+
+Rates are **indicative, not real-time**. Actual charges may differ because of changes in operating conditions, special arrangements or tariff revisions. Always refer to the carpark's current signage or operator for the applicable price.
+
+## Data updates
+
+A GitHub Actions workflow refreshes the dataset on the **first day of each month at 08:20 Singapore time (SGT)**. It can also be run manually by a repository maintainer.
+
+The workflow retrieves the URA `Car_Park_Details` dataset, validates and normalises car tariff records, then publishes the updated JSON. If retrieval or validation fails, the existing published snapshot is retained rather than replaced with incomplete data.
+
+## Data source and attribution
+
+- **Source:** [URA Data Service — Car Park Details](https://eservice.ura.gov.sg/maps/api/)
+- **Licence:** [Singapore Open Data Licence / URA data terms](https://www.ura.gov.sg/eservices-info/maps/acceptance-grant-licence/)
+
+Contains information from the Urban Redevelopment Authority (URA). OpenGovData is an independent project and is **not affiliated with or endorsed by URA or the Singapore Government**.
+
+## Maintainer configuration
+
+The scheduled update uses a URA API access key held in the GitHub Actions repository secret **`URA_ACCESS_KEY`**. Credentials and session tokens are used only during the server-side retrieval process and are not included in the published dataset.
+
+The workflow declares `contents: write` permission to commit refreshed snapshots. Repository maintainers should ensure their GitHub Actions settings permit the workflow to write to the repository.
+
+Only the sanitised `ura-carpark-rates.json` output is committed by the update workflow; API credentials must never be committed to source control.
